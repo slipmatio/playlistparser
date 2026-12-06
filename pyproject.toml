@@ -12,7 +12,7 @@ classifiers = [
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.14",
 ]
-dependencies = ["lxml>=6.1.3"]
+dependencies = ["lxml>=6.2.1"]
 
 [project.scripts]
 playlistparser = "playlistparser.cli:main"
@@ -24,7 +24,7 @@ Source = "https://github.com/slipmatio/playlistparser"
 Twitter = "https://twitter.com/uninen"
 
 [build-system]
-requires = ["uv_build>=0.13.10"]
+requires = ["uv_build>=0.13.12"]
 build-backend = "uv_build"
 
 [tool.uv.build-backend]
@@ -39,7 +39,7 @@ dev = [
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
     "ruff>=0.17.6",
-    "ty>=0.0.112",
+    "ty>=0.0.115",
 ]
 
 [tool.ruff]

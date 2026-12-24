@@ -24,7 +24,7 @@ Source = "https://github.com/slipmatio/playlistparser"
 Twitter = "https://twitter.com/uninen"
 
 [build-system]
-requires = ["uv_build>=0.13.17"]
+requires = ["uv_build>=0.14.0"]
 build-backend = "uv_build"
 
 [tool.uv.build-backend]
@@ -38,8 +38,8 @@ dev = [
     "lxml-stubs>=0.5.1",
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
-    "ruff>=0.17.7",
-    "ty>=1.4.0",
+    "ruff>=0.17.8",
+    "ty>=1.5.0",
 ]
 
 [tool.ruff]

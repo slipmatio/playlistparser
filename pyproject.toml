@@ -1,7 +1,7 @@
 [project]
 name = "playlistparser"
 description = "Tool for parsing DJ software playlists"
-version = "4.4.1"
+version = "4.4.2"
 readme = "README.md"
 license = "AGPL-3.0-or-later"
 requires-python = ">=3.14"

@@ -67,6 +67,28 @@ def test_engine_history_metadata_resolution(
 
 
 @pytest.mark.parametrize(
+    ("title", "album"),
+    [
+        ('Y.M.C.A. (12" Version)', 'Vehkeet levällään / peppu-temppu 7"'),
+        ('The "M"', 'Say "Hello", Goodbye'),
+        ("", 'Witch Doktor "The Remixes" Ptll'),
+    ],
+)
+def test_engine_plain_quotes(tmp_path: Path, title: str, album: str) -> None:
+    playlist = tmp_path / "quotes.csv"
+    playlist.write_text(
+        "#,Title,Artist,Album,Length,BPM,Genre,Year,File name\n"
+        f'1,"{title}","Artist","{album}",222,106,"",2003,"/Music/1.mp3"\n',
+        encoding="utf-8",
+    )
+
+    track = PlaylistParser(playlist).to_list()[0]
+
+    assert (track.title, track.album) == (title or "Unknown", album)
+    assert (track.duration, track.bpm, track.year, track.file_path) == (222, 106, 2003, "/Music/1.mp3")
+
+
+@pytest.mark.parametrize(
     (
         "file_path",
         "track_index",

@@ -1,6 +1,11 @@
 # Changelog
 
-## 4.4.1 (TBA)
+## 4.4.2 (TBA)
+
+- Fix: Engine DJ writes quotes inside a field without escaping them. A title such as `Y.M.C.A. (12" Version)` is
+  now read as it is, and a quote at the end of a field no longer moves the values of that row.
+
+## 4.4.1 (2026-09-10)
 
 - Fix: a file whose bytes do not decode as its detected format now raises `UnknownFormatError`
   instead of `UnicodeDecodeError`. A plain text track list named `.txt` was treated as a Rekordbox

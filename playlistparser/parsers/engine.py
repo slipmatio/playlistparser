@@ -1,5 +1,5 @@
-import csv
 import logging
+import re
 from functools import partial
 from typing import TYPE_CHECKING
 
@@ -8,7 +8,7 @@ from playlistparser.track import Track
 from playlistparser.utils import csv_field, decoded_text, required
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator
+    from collections.abc import Iterable, Iterator
     from typing import BinaryIO
 
     from playlistparser import FieldName
@@ -23,6 +23,47 @@ BPM_COL = "BPM"
 LENGTH_COL = "Length"
 FILE_COL = "File name"
 HISTORY_PATH_MARKER = "#history#"
+# Engine DJ writes a quote inside a quoted field as it is, such as the inch mark of `"R To The A 7"",`. A quote ends the
+# field only if the start of another field, or the end of the row, comes after it.
+FIELD = re.compile(
+    r'(?:"(?P<quoted>.*?)"(?=,(?:"|[^",\s]*(?:,|\Z))|\Z)|(?P<plain>[^,]*))(?:,|\Z)',
+    re.DOTALL,
+)
+ROW_NUMBER = re.compile(r"\d+,")
+
+
+def split_row(line: str) -> list[str]:
+    """Return the fields. One that still starts with a quote has no end in *line*."""
+    row: list[str] = []
+    position = 0
+    while position < len(line):
+        field = FIELD.match(line, position)
+        if field is None:
+            break
+        quoted = field["quoted"]
+        row.append(field["plain"] if quoted is None else quoted.replace('""', '"'))
+        position = field.end()
+    return row
+
+
+def iter_rows(lines: Iterable[str]) -> Iterator[list[str]]:
+    """Join the lines of a row, because a quoted field can contain line breaks.
+
+    The row number stops a broken row from taking in the next rows.
+    """
+    unfinished = ""
+    for line in lines:
+        if unfinished != "" and ROW_NUMBER.match(line) is not None:
+            yield split_row(unfinished)
+            unfinished = ""
+        row = split_row((unfinished + line).rstrip("\r\n"))
+        if any(field.startswith('"') and field.count('"') == 1 for field in row):
+            unfinished += line
+        else:
+            yield row
+            unfinished = ""
+    if unfinished != "":
+        yield split_row(unfinished)
 
 
 def resolve_history_metadata(
@@ -58,16 +99,15 @@ def iter_tracks(
     Yields one :class:`~playlistparser.track.Track` per playlist row.
     """
     with decoded_text(file, encoding="utf-8") as text:
-        reader = csv.reader(text)
-        try:
-            raw_header = next(reader)
-        except StopIteration:
+        rows = iter_rows(text)
+        raw_header = next(rows, None)
+        if raw_header is None:
             return
 
         headers = [header.strip() for header in raw_header]
         columns: dict[str, int] = {name: position for position, name in enumerate(headers)}
 
-        for lineno, row in enumerate(reader, start=2):
+        for lineno, row in enumerate(rows, start=2):
             try:
                 title = required(csv_field(row, columns, TITLE_COL), "title", require, line=lineno) or "Unknown"
 
@@ -107,5 +147,5 @@ def iter_tracks(
                 )
             except MissingFieldError:
                 raise
-            except (csv.Error, IndexError, ValueError, TypeError) as exc:
+            except (IndexError, ValueError, TypeError) as exc:
                 logger.debug("Skipping line %d: %s", lineno, exc)
